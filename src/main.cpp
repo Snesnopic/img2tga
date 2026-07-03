@@ -29,7 +29,7 @@
 // read callback for stbi_load (reads from stdin)
 static int read_stdin(void *user, char *data, int size) {
     // user is (void*)stdin
-    return static_cast<int>(fread(data, 1, size, static_cast<FILE *>(user)));
+    return static_cast<int>(fread(data, 1, static_cast<size_t>(size), static_cast<FILE *>(user)));
 }
 
 // skip callback for stbi_load (skips in stdin)
@@ -47,7 +47,7 @@ static int eof_stdin(void *user) {
 // write callback for stbi_write (writes to stdout)
 static void write_stdout(void *context, void *data, int size) {
     // context is (void*)stdout
-    fwrite(data, 1, size, static_cast<FILE *>(context));
+    fwrite(data, 1, static_cast<size_t>(size), static_cast<FILE *>(context));
 }
 
 // --------------------------------
@@ -93,13 +93,13 @@ using StbiUniquePtr = std::unique_ptr<unsigned char, StbiDeleter>;
 
 // mode 1: file-to-file conversion
 // accepts a flag to enable RLE compression
-int convertFileToFile(const char *input_path_c, const char *output_path_c, bool use_rle) {
+static int convertFileToFile(const char *input_path_c, const char *output_path_c, bool use_rle) {
     const std::string_view input_path(input_path_c);
     const std::string_view output_path(output_path_c);
 
     // check if input file exists
     if (!std::filesystem::exists(input_path)) {
-        std::cerr << "ERROR: Input file not found: " << input_path << std::endl;
+        std::cerr << "ERROR: Input file not found: " << input_path << '\n';
         return EXIT_FAILURE;
     }
 
@@ -107,16 +107,16 @@ int convertFileToFile(const char *input_path_c, const char *output_path_c, bool 
     StbiUniquePtr data(stbi_load(input_path.data(), &width, &height, &channels, 0));
 
     if (!data) {
-        std::cerr << "ERROR: Failed to load image: " << stbi_failure_reason() << std::endl;
+        std::cerr << "ERROR: Failed to load image: " << stbi_failure_reason() << '\n';
         return EXIT_FAILURE;
     }
 
     // log to stderr to avoid polluting stdout
     std::cerr << "INFO: Loaded " << input_path << " ("
-            << width << "x" << height << ", " << channels << " channels)" << std::endl;
+            << width << "x" << height << ", " << channels << " channels)" << '\n';
 
     if (use_rle) {
-        std::cerr << "INFO: Using RLE compression." << std::endl;
+        std::cerr << "INFO: Using RLE compression." << '\n';
         stbi_write_tga_with_rle = 1;
     }
 
@@ -128,17 +128,17 @@ int convertFileToFile(const char *input_path_c, const char *output_path_c, bool 
     }
 
     if (!success) {
-        std::cerr << "ERROR: Failed to write TGA file to " << output_path << std::endl;
+        std::cerr << "ERROR: Failed to write TGA file to " << output_path << '\n';
         return EXIT_FAILURE;
     }
 
-    std::cerr << "INFO: Successfully converted image to " << output_path << std::endl;
+    std::cerr << "INFO: Successfully converted image to " << output_path << '\n';
     return EXIT_SUCCESS;
 }
 
 // mode 2: pipe (stdin-to-stdout) conversion
 // accepts a flag to enable RLE compression
-int convertPipeToPipe(bool use_rle) {
+static int convertPipeToPipe(bool use_rle) {
     // set stdin/stdout to binary mode (critical for windows)
     set_binary_io_mode();
 
@@ -149,22 +149,22 @@ int convertPipeToPipe(bool use_rle) {
 
     int width, height, channels;
     // use (void*)stdin as the user context
-    StbiUniquePtr data(stbi_load_from_callbacks(&callbacks, (void *) stdin, &width, &height, &channels, 0));
+    StbiUniquePtr data(stbi_load_from_callbacks(&callbacks, static_cast<void *>(stdin), &width, &height, &channels, 0));
 
     if (!data) {
-        std::cerr << "ERROR: Failed to load image from stdin: " << stbi_failure_reason() << std::endl;
+        std::cerr << "ERROR: Failed to load image from stdin: " << stbi_failure_reason() << '\n';
         return EXIT_FAILURE;
     }
 
     if (use_rle) {
         // log to stderr since stdout is for image data
-        std::cerr << "INFO: Using RLE compression." << std::endl;
+        std::cerr << "INFO: Using RLE compression." << '\n';
         stbi_write_tga_with_rle = 1;
     }
 
     // write to stdout using the callback
     // use (void*)stdout as the context
-    int success = stbi_write_tga_to_func(write_stdout, (void *) stdout, width, height, channels, data.get());
+    int success = stbi_write_tga_to_func(write_stdout, static_cast<void *>(stdout), width, height, channels, data.get());
 
     // reset global just in case
     if (use_rle) {
@@ -172,7 +172,7 @@ int convertPipeToPipe(bool use_rle) {
     }
 
     if (!success) {
-        std::cerr << "ERROR: Failed to write TGA to stdout" << std::endl;
+        std::cerr << "ERROR: Failed to write TGA to stdout" << '\n';
         return EXIT_FAILURE;
     }
 
@@ -181,12 +181,12 @@ int convertPipeToPipe(bool use_rle) {
 
 // helper function to show usage
 static void show_usage() {
-    std::cerr << "Usage: img2tga [-r] <inputFile> <outputFile.tga>" << std::endl;
-    std::cerr << "   or: cat <inputFile> | img2tga [-r] > <outputFile.tga>" << std::endl;
-    std::cerr << std::endl;
-    std::cerr << "Options:" << std::endl;
-    std::cerr << "  -r        Enable RLE compression for the output TGA file." << std::endl;
-    std::cerr << "  -h, --help  Show this help message." << std::endl;
+    std::cerr << "Usage: img2tga [-r] <inputFile> <outputFile.tga>" << '\n';
+    std::cerr << "   or: cat <inputFile> | img2tga [-r] > <outputFile.tga>" << '\n';
+    std::cerr << '\n';
+    std::cerr << "Options:" << '\n';
+    std::cerr << "  -r        Enable RLE compression for the output TGA file." << '\n';
+    std::cerr << "  -h, --help  Show this help message." << '\n';
 }
 
 
@@ -204,7 +204,7 @@ int main(const int argc, const char *argv[]) {
             show_usage();
             return EXIT_SUCCESS;
         } else if (arg.rfind('-', 0) == 0) {
-            std::cerr << "ERROR: Unknown flag: " << arg << std::endl;
+            std::cerr << "ERROR: Unknown flag: " << arg << '\n';
             show_usage();
             return EXIT_FAILURE;
         } else {
@@ -231,7 +231,7 @@ int main(const int argc, const char *argv[]) {
         return EXIT_SUCCESS; // not an error, just showing help
     }
     // error: wrong number of positional arguments (e.g., 1 or 3+)
-    std::cerr << "ERROR: Invalid number of arguments." << std::endl;
+    std::cerr << "ERROR: Invalid number of arguments." << '\n';
     show_usage();
     return EXIT_FAILURE;
 }
