@@ -123,7 +123,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: img2tga-${{ matrix.id }}
-          path: ${{ github.workspace }}/build/${{ matrix.binary_path }}
+          path: ${{ github.workspace }}/build/bin/${{ matrix.build_type }}/
           retention-days: 1
 
   build-freebsd:
@@ -175,7 +175,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: img2tga-${{ matrix.id }}
-          path: ${{ github.workspace }}/build/bin/Release/img2tga
+          path: ${{ github.workspace }}/build/bin/Release/
           retention-days: 1
 
   publish-latest:
@@ -203,57 +203,57 @@ jobs:
           mkdir release_assets
 
           # --- Linux (gcc) ---
-          mv artifacts/img2tga-ubuntu-gcc/img2tga release_assets/img2tga-ubuntu-gcc
+          mv artifacts/img2tga-ubuntu-gcc/Release/img2tga release_assets/img2tga-ubuntu-gcc
           tar -czf release_assets/img2tga-ubuntu-gcc.tar.gz -C release_assets img2tga-ubuntu-gcc
           rm release_assets/img2tga-ubuntu-gcc
 
           # --- Linux (clang) ---
-          mv artifacts/img2tga-ubuntu-clang/img2tga release_assets/img2tga-ubuntu-clang
+          mv artifacts/img2tga-ubuntu-clang/Release/img2tga release_assets/img2tga-ubuntu-clang
           tar -czf release_assets/img2tga-ubuntu-clang.tar.gz -C release_assets img2tga-ubuntu-clang
           rm release_assets/img2tga-ubuntu-clang
 
           # --- Linux (arm) ---
-          mv artifacts/img2tga-ubuntu-arm/img2tga release_assets/img2tga-ubuntu-arm
+          mv artifacts/img2tga-ubuntu-arm/Release/img2tga release_assets/img2tga-ubuntu-arm
           tar -czf release_assets/img2tga-ubuntu-arm.tar.gz -C release_assets img2tga-ubuntu-arm
           rm release_assets/img2tga-ubuntu-arm
 
           # --- Linux (x86) ---
-          mv artifacts/img2tga-ubuntu-x86/img2tga release_assets/img2tga-ubuntu-x86
+          mv artifacts/img2tga-ubuntu-x86/Release/img2tga release_assets/img2tga-ubuntu-x86
           tar -czf release_assets/img2tga-ubuntu-x86.tar.gz -C release_assets img2tga-ubuntu-x86
           rm release_assets/img2tga-ubuntu-x86
 
           # --- macOS (intel) ---
-          mv artifacts/img2tga-macos-intel/img2tga release_assets/img2tga-macos-intel
+          mv artifacts/img2tga-macos-intel/Release/img2tga release_assets/img2tga-macos-intel
           tar -czf release_assets/img2tga-macos-intel.tar.gz -C release_assets img2tga-macos-intel
           rm release_assets/img2tga-macos-intel
 
           # --- macOS (arm) ---
-          mv artifacts/img2tga-macos-arm/img2tga release_assets/img2tga-macos-arm
+          mv artifacts/img2tga-macos-arm/Release/img2tga release_assets/img2tga-macos-arm
           tar -czf release_assets/img2tga-macos-arm.tar.gz -C release_assets img2tga-macos-arm
           rm release_assets/img2tga-macos-arm
 
           # --- Windows (x64) ---
-          mv artifacts/img2tga-windows-x64/img2tga.exe release_assets/img2tga-windows-x64.exe
+          mv artifacts/img2tga-windows-x64/Release/img2tga.exe release_assets/img2tga-windows-x64.exe
           zip -j release_assets/img2tga-windows-x64.zip release_assets/img2tga-windows-x64.exe
           rm release_assets/img2tga-windows-x64.exe
 
           # --- Windows (x86) ---
-          mv artifacts/img2tga-windows-x86/img2tga.exe release_assets/img2tga-windows-x86.exe
+          mv artifacts/img2tga-windows-x86/Release/img2tga.exe release_assets/img2tga-windows-x86.exe
           zip -j release_assets/img2tga-windows-x86.zip release_assets/img2tga-windows-x86.exe
           rm release_assets/img2tga-windows-x86.exe
 
           # --- Windows (arm) ---
-          mv artifacts/img2tga-windows-arm/img2tga.exe release_assets/img2tga-windows-arm.exe
+          mv artifacts/img2tga-windows-arm/Release/img2tga.exe release_assets/img2tga-windows-arm.exe
           zip -j release_assets/img2tga-windows-arm.zip release_assets/img2tga-windows-arm.exe
           rm release_assets/img2tga-windows-arm.exe
 
           # --- FreeBSD (x86) ---
-          mv artifacts/img2tga-freebsd-x86/img2tga release_assets/img2tga-freebsd-x86
+          mv artifacts/img2tga-freebsd-x86/Release/img2tga release_assets/img2tga-freebsd-x86
           tar -czf release_assets/img2tga-freebsd-x86.tar.gz -C release_assets img2tga-freebsd-x86
           rm release_assets/img2tga-freebsd-x86
 
           # --- FreeBSD (arm) ---
-          mv artifacts/img2tga-freebsd-arm/img2tga release_assets/img2tga-freebsd-arm
+          mv artifacts/img2tga-freebsd-arm/Release/img2tga release_assets/img2tga-freebsd-arm
           tar -czf release_assets/img2tga-freebsd-arm.tar.gz -C release_assets img2tga-freebsd-arm
           rm release_assets/img2tga-freebsd-arm
 
