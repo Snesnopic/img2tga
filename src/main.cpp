@@ -180,7 +180,7 @@ static int convertPipeToPipe(bool use_rle) {
 }
 
 // helper function to show usage
-static void show_usage() {
+static void print_usage() {
     std::cerr << "Usage: img2tga [-r] <inputFile> <outputFile.tga>" << '\n';
     std::cerr << "   or: cat <inputFile> | img2tga [-r] > <outputFile.tga>" << '\n';
     std::cerr << '\n';
@@ -201,11 +201,14 @@ int main(const int argc, const char *argv[]) {
         if (arg == "-r") {
             use_rle = true;
         } else if (arg == "-h" || arg == "--help") {
-            show_usage();
+            print_usage();
+            return EXIT_SUCCESS;
+        } else if (arg == "--version") {
+            std::cout << IMG2TGA_VERSION << '\n';
             return EXIT_SUCCESS;
         } else if (arg.rfind('-', 0) == 0) {
             std::cerr << "ERROR: Unknown flag: " << arg << '\n';
-            show_usage();
+            print_usage();
             return EXIT_FAILURE;
         } else {
             // this is a positional argument (a file path)
@@ -227,11 +230,11 @@ int main(const int argc, const char *argv[]) {
         }
         // no file args and not in a pipe: user just ran "./img2tga"
         // show help instead of hanging.
-        show_usage();
+        print_usage();
         return EXIT_SUCCESS; // not an error, just showing help
     }
     // error: wrong number of positional arguments (e.g., 1 or 3+)
     std::cerr << "ERROR: Invalid number of arguments." << '\n';
-    show_usage();
+    print_usage();
     return EXIT_FAILURE;
 }

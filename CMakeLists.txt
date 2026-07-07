@@ -28,6 +28,7 @@ endif()
 add_executable(img2tga
         src/main.cpp
 )
+target_compile_definitions(img2tga PRIVATE IMG2TGA_VERSION="${PROJECT_VERSION}")
 
 if(MSVC)
     target_compile_options(img2tga PRIVATE /Gy)
