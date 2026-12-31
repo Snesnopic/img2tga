@@ -18,7 +18,8 @@
 #include <io.h>     // for _setmode, _isatty, _fileno
 #include <fcntl.h>  // for _O_BINARY
 #else
-#include <unistd.h> // for isatty, STDIN_FILENO
+#include <unistd.h>
+#include <sys/stat.h> // for fstat, S_ISCHR
 #include <stdio.h>  // for fileno
 #endif
 // ----------------------------------
@@ -72,7 +73,9 @@ static bool is_stdin_a_pipe() {
 #ifdef _WIN32
     return !_isatty(_fileno(stdin));
 #else
-    return !isatty(fileno(stdin)); // fileno is POSIX, STDIN_FILENO is also fine
+    // a character device (terminal or /dev/null) holds no image to convert
+    struct stat st{};
+    return fstat(fileno(stdin), &st) != 0 || !S_ISCHR(st.st_mode);
 #endif
 }
 

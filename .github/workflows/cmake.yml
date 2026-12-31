@@ -143,3 +143,26 @@ jobs:
           path: |
             build/bin/Release/img2tga
             build/bin/Release/img2tga.exe
+
+  no-arguments:
+    name: run without arguments (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-24.04, windows-2022 ]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Build
+        shell: bash
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --target img2tga --parallel
+      - name: Run without arguments
+        shell: bash
+        run: |
+          bin=$(find build -type f \( -name img2tga -o -name img2tga.exe \) | head -n 1)
+          test -n "$bin"
+          "$bin" < /dev/null
