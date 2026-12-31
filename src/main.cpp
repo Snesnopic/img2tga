@@ -5,6 +5,7 @@
 #include <string_view>
 #include <vector>
 #include <cstdio>
+#include <climits>
 
 // --- STB Implementation ---
 #define STB_IMAGE_IMPLEMENTATION
@@ -26,24 +27,6 @@
 
 
 // --- STB Callbacks for Piping ---
-
-// read callback for stbi_load (reads from stdin)
-static int read_stdin(void *user, char *data, int size) {
-    // user is (void*)stdin
-    return static_cast<int>(fread(data, 1, static_cast<size_t>(size), static_cast<FILE *>(user)));
-}
-
-// skip callback for stbi_load (skips in stdin)
-static void skip_stdin(void *user, int n) {
-    // user is (void*)stdin
-    fseek(static_cast<FILE *>(user), n, SEEK_CUR);
-}
-
-// eof callback for stbi_load (checks stdin)
-static int eof_stdin(void *user) {
-    // user is (void*)stdin
-    return feof(static_cast<FILE *>(user));
-}
 
 // write callback for stbi_write (writes to stdout)
 static void write_stdout(void *context, void *data, int size) {
@@ -145,14 +128,20 @@ static int convertPipeToPipe(bool use_rle) {
     // set stdin/stdout to binary mode (critical for windows)
     set_binary_io_mode();
 
-    stbi_io_callbacks callbacks;
-    callbacks.read = read_stdin;
-    callbacks.skip = skip_stdin;
-    callbacks.eof = eof_stdin;
+    // a pipe can't seek and the decoder needs to, so the whole image is read first
+    std::vector<stbi_uc> input;
+    stbi_uc chunk[65536];
+    for (size_t got = 0; (got = fread(chunk, 1, sizeof(chunk), stdin)) > 0;) {
+        input.insert(input.end(), chunk, chunk + got);
+    }
+
+    if (ferror(stdin) || input.empty() || input.size() > static_cast<size_t>(INT_MAX)) {
+        std::cerr << "ERROR: Failed to read an image from stdin" << '\n';
+        return EXIT_FAILURE;
+    }
 
     int width, height, channels;
-    // use (void*)stdin as the user context
-    StbiUniquePtr data(stbi_load_from_callbacks(&callbacks, static_cast<void *>(stdin), &width, &height, &channels, 0));
+    StbiUniquePtr data(stbi_load_from_memory(input.data(), static_cast<int>(input.size()), &width, &height, &channels, 0));
 
     if (!data) {
         std::cerr << "ERROR: Failed to load image from stdin: " << stbi_failure_reason() << '\n';
