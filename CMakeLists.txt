@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16..4.10)
-project(img2tga VERSION 1.1.1)
+project(img2tga VERSION 1.2.0)
 
 if(MSVC)
     # force static msvc runtime linkage (/mt for release, /mtd for debug)
